@@ -1,0 +1,195 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Non-SCNP Postnikov-Stanley Polynomials for 4231/1324 Permutations and Frozen-Entry Inheritance
+  description: >-
+    Lean 4.35.0 formalization establishing the all-n "if" directions of both halves of
+    Conjecture 6.2 of Serena An, Katherine Tung, and Yuchong Zhang (Algebraic Combinatorics 8(6),
+    pp. 1459-1472, doi:10.5802/alco.450, arXiv:2411.16654; labelled (a) and (b) in Conjecture 1.1
+    of Kian C. Shah, arXiv:2611.37903v1; numbered Conjecture 5.2 in arXiv:2411.16654v1), together
+    with a frozen-entry Bruhat interval isomorphism and SCNP-inheritance theorem giving a partial
+    result toward Shah Open Problem 1. The six compared theorems in Challenge.lean establish:
+    (1)-(4) for every n and every w in S_n containing 4231 (resp. u in S_n containing 1324), there
+    exists u <= w (resp. w >= u) in strong Bruhat order such that the Postnikov-Stanley polynomial
+    D_u^w fails the single-chain Newton polytope (SCNP) property under both the real convex-hull
+    formulation (HasSCNP) and the monomial-support equality formulation (HasSupportSCNP, ATZ
+    Def. 3.1 / Shah Def. 1.3); and (5)-(6) for any Bruhat interval [sigma, pi] in S_k and any
+    single-entry insertion insertPerm q v preserving leftGreaterCount at q (automatically true for
+    all four boundary insertions q = 0, q = last, v = 0, v = last), strong Bruhat order and failure
+    of both HasSCNP and HasSupportSCNP are inherited by [insertPerm q v sigma, insertPerm q v pi].
+    Non-frozen interior insertions for arbitrary bad patterns outside 4231/1324 (Shah Open
+    Problem 1 in full generality) and completeness of Shah's eight minimal bad patterns for n <= 10
+    (Shah Open Problem 2) remain open.
+  authors:
+  - tomato414941
+  license: MIT
+  responsible_maintainers:
+  - tomato414941
+classification:
+  arxiv:
+  - math.CO
+  msc2020:
+  - 05A05
+  - 05E05
+  - 06A07
+  - 52B20
+sources:
+- title: >-
+    All-n non-SCNP proof for 4231/1324-containing permutations via the 4-cycle barrier and
+    two-window obstruction, and frozen-entry Bruhat interval SCNP inheritance
+  type: original-proof
+  relationship: other
+  note: >-
+    Constructive proof combining a frozen-entry Bruhat interval reduction (via Ehresmann's
+    rank-matrix criterion and supporting-face projections of Newton polytopes), reduction of a
+    minimal 4231 occurrence to a canonical interval of length 2m - 4 in S_m, a 4-cycle barrier
+    forcing a universal lower bound on two endpoint variable windows, two explicit witness chains
+    constructed by cyclic value shifts and reverse-complement conjugation, a linear-functional
+    two-window obstruction, and left-reversal symmetry for 1324. Prior-art search on 2026-12-01
+    across 8/8 venues (arXiv, OpenAlex, Palomar, LeftToSolve, GitHub issues/repos/code, upstream
+    PRs/issues, plus Crossref verification of doi:10.5802/alco.450 and direct inspection of
+    arXiv:2411.16654, arXiv:2412.02051, arXiv:2611.37903v1, and the-omega-institute/trureturing)
+    found no prior proof or Lean 4 formalization of the all-n 4231/1324 non-SCNP theorems or
+    frozen-entry SCNP inheritance; global novelty beyond searched indexed sources as of 2026-12-01
+    is not claimed.
+- title: Newton polytopes of dual Schubert polynomials
+  authors:
+  - Serena An
+  - Katherine Tung
+  - Yuchong Zhang
+  year: 2025
+  location: https://doi.org/10.5802/alco.450
+  type: paper
+  relationship: background
+  note: >-
+    Published in Algebraic Combinatorics 8(6), pp. 1459-1472 (arXiv:2411.16654). Defines
+    Postnikov-Stanley polynomials D_u^w and the single-chain Newton polytope (SCNP) property via
+    monomial-support equality (Definition 3.1), proves equivalence with real Newton polytope
+    equality via saturated Newton polytopes (Proposition 3.3), and poses Conjecture 6.2
+    (numbered Conjecture 5.2 in arXiv:2411.16654v1).
+- title: >-
+    A counterexample to the conjecture on single-chain Newton polytopes of Postnikov-Stanley
+    polynomials
+  authors:
+  - Kian C. Shah
+  year: 2026
+  location: https://arxiv.org/abs/2611.37903v1
+  type: paper
+  relationship: background
+  note: >-
+    Disproves both "only if" directions of An-Tung-Zhang Conjecture 6.2 (labelled Conjecture 1.1(a)
+    and 1.1(b)) at n = 6, proves left-reversal symmetry (Lemma 2.3), checks the 4231 "if" direction
+    computationally for n <= 10, and poses Open Problems 1-3 (of which Open Problem 1 asks whether
+    SCNP failure is inherited under general pattern containment and notes that the "if" part of
+    Conjecture 1.1(b) was confirmed only for n <= 10).
+related_formalizations:
+- id: https://github.com/tomato414941/truth-mines/tree/e6d7badb249dfd03f5292ee224945a5435c04f36/TruthMines/PostnikovStanley
+  relationship: upstream development
+  note: >-
+    Initial Lean 4 formalization in the truth-mines repository (HEAD
+    e6d7badb249dfd03f5292ee224945a5435c04f36) from which this standalone Lean 4.35.0 module-system
+    package was extracted and adapted for Palomar Comparator verification.
+status:
+  scope: >-
+    Complete sorry-free Lean 4.35.0 formalization of all six compared theorems in Challenge.lean
+    using only standard axioms [propext, Classical.choice, Quot.sound]. Completely settles both
+    all-n "if" directions of An-Tung-Zhang Conjecture 6.2 (Shah Conjecture 1.1(a)-(b)) under both
+    HasSCNP and HasSupportSCNP, and proves frozen-entry single-entry insertion inheritance as a
+    partial result toward Shah Open Problem 1 (with automatic boundary corollaries in
+    PostnikovStanley/FrozenEmbedding.lean). Does not resolve Shah Open Problem 1 in full generality
+    (non-frozen interior insertions for arbitrary bad patterns outside 4231/1324) or Shah Open
+    Problem 2 (completeness of the eight minimal bad patterns found for n <= 10).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    models:
+    - Gemini 4 Neon
+    - Claude Fable 5.2
+    framework: Antigravity and Claude Code coding agents
+    tool_setup: >-
+      AI-assisted proof construction, Lean 4 formalization, independent cross-vendor AI audit, and
+      port to standalone Lean 4.35.0 module syntax under human supervision.
+  notes: >-
+    Initial proof development and Lean 4 formalization in truth-mines were produced by Antigravity
+    under supervision of tomato414941, independently reviewed by Claude Fable 5.2 (which verified
+    proof integrity and identified four documentation/attribution refinements applied in upstream
+    commit 4ac76258736277b438283cc74b621b7f61c2e4c7), and ported to standalone Lean 4.35.0 module
+    syntax for Palomar Comparator verification.
+fidelity:
+  divergences: >-
+    Permutations are formalized on 0-indexed Fin n (Equiv.Perm (Fin n)), so pattern4231 is
+    Equiv.swap 0 3 (0 |-> 3, 1 |-> 1, 2 |-> 2, 3 |-> 0) and pattern1324 is Equiv.swap 1 2
+    (0 |-> 0, 1 |-> 2, 2 |-> 1, 3 |-> 3), and polynomial variables are indexed by Fin (n - 1).
+    Strong Bruhat order is defined cover-generationally via SaturatedChain (BruhatLe) and proved
+    equivalent to Ehresmann's rank-matrix criterion (bruhatLe_iff_rankLe). Both the monomial-support
+    equality definition (HasSupportSCNP, ATZ Def. 3.1 / Shah Def. 1.3) and the real convex-hull
+    definition (HasSCNP) are formalized directly; An-Tung-Zhang Prop. 3.3 implies their equivalence,
+    while our Lean proofs use only the elementary implication HasSupportSCNP -> HasSCNP for the
+    4231/1324 theorems and prove frozen-entry inheritance directly under both definitions.
+review:
+  status: agent-reviewed
+  reviewers:
+  - Claude Fable 5.2 independent proof and statement-alignment review
+  - Antigravity standalone packaging and prior-art audit
+  notes: >-
+    No independent human mathematical peer review has been performed; tomato414941 supervised the
+    workflow as responsible author and maintainer. Independent review by Claude Fable 5.2 audited
+    definitions, theorem statements, and proof steps against arXiv:2411.16654 and
+    arXiv:2611.37903v1, catching four wording refinements (attributing labels (a)/(b) to Shah
+    Conjecture 1.1, noting equivalence of HasSCNP and HasSupportSCNP via ATZ Prop. 3.3, scoping
+    FrozenEntrySCNPInheritance as a partial result toward Open Problem 1, and fixing the spelling
+    of Ehresmann's criterion). All six compared theorems are checked by Lean 4.35.0 and configured
+    for Palomar Comparator verification.
+alignment:
+  namespace: PostnikovStanley
+  statements:
+  - source: An-Tung-Zhang Conjecture 6.2 (4231 half, "if" direction; Shah Conjecture 1.1(b)), real convex-hull SCNP
+    lean: PostnikovStanley.exists_not_hasSCNP_of_contains_4231
+    module: Challenge
+    status: proved
+    note: >-
+      For every n and every w in S_n containing pattern4231, there exists u <= w in strong Bruhat
+      order such that D_u^w fails HasSCNP.
+  - source: An-Tung-Zhang Conjecture 6.2 (1324 half, "if" direction; Shah Conjecture 1.1(a)), real convex-hull SCNP
+    lean: PostnikovStanley.exists_not_hasSCNP_of_contains_1324
+    module: Challenge
+    status: proved
+    note: >-
+      For every n and every u in S_n containing pattern1324, there exists w >= u in strong Bruhat
+      order such that D_u^w fails HasSCNP.
+  - source: An-Tung-Zhang Conjecture 6.2 (4231 half, "if" direction; Shah Conjecture 1.1(b)), monomial-support SCNP (ATZ Def. 3.1 / Shah Def. 1.3)
+    lean: PostnikovStanley.exists_not_hasSupportSCNP_of_contains_4231
+    module: Challenge
+    status: proved
+    note: >-
+      For every n and every w in S_n containing pattern4231, there exists u <= w in strong Bruhat
+      order such that D_u^w fails HasSupportSCNP.
+  - source: An-Tung-Zhang Conjecture 6.2 (1324 half, "if" direction; Shah Conjecture 1.1(a)), monomial-support SCNP (ATZ Def. 3.1 / Shah Def. 1.3)
+    lean: PostnikovStanley.exists_not_hasSupportSCNP_of_contains_1324
+    module: Challenge
+    status: proved
+    note: >-
+      For every n and every u in S_n containing pattern1324, there exists w >= u in strong Bruhat
+      order such that D_u^w fails HasSupportSCNP.
+  - source: Partial result toward Shah Open Problem 1 (arXiv:2611.37903v1), frozen single-entry insertion inheritance under HasSCNP
+    lean: PostnikovStanley.bruhatLe_and_not_hasSCNP_of_frozen_insert
+    module: Challenge
+    status: proved
+    note: >-
+      For any Bruhat interval [sigma, pi] failing HasSCNP and any single-entry insertion
+      insertPerm q v preserving leftGreaterCount at q, [insertPerm q v sigma, insertPerm q v pi]
+      satisfies BruhatLe and fails HasSCNP.
+  - source: Partial result toward Shah Open Problem 1 (arXiv:2611.37903v1), frozen single-entry insertion inheritance under HasSupportSCNP
+    lean: PostnikovStanley.bruhatLe_and_not_hasSupportSCNP_of_frozen_insert
+    module: Challenge
+    status: proved
+    note: >-
+      Direct frozen single-entry insertion inheritance under the monomial-support equality
+      formulation HasSupportSCNP.
+acknowledgements: Mathlib and the Lean 4 toolchain (Lean, Lake, Comparator).

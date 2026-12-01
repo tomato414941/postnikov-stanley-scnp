@@ -1,0 +1,37 @@
+{
+  "title": "Non-SCNP Postnikov-Stanley Polynomials for 4231/1324 Permutations and Frozen-Entry Inheritance (Lean 4)",
+  "description": "Machine-checked Lean 4.35.0 formalization proving the all-n 'if' directions of both halves of Conjecture 6.2 of An-Tung-Zhang (doi:10.5802/alco.450, arXiv:2411.16654; labelled Conjecture 1.1(a)-(b) in Shah, arXiv:2611.37903v1): every permutation w in S_n containing 4231 admits u <= w in strong Bruhat order whose Postnikov-Stanley polynomial D_u^w fails the single-chain Newton polytope (SCNP) property (and symmetrically for u containing 1324), under both real convex-hull and monomial-support formulations, together with a general frozen-entry Bruhat interval isomorphism and SCNP-inheritance theorem giving a partial result toward Shah Open Problem 1, using only standard Lean axioms.",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "tomato414941"
+    }
+  ],
+  "keywords": [
+    "Lean 4",
+    "formal verification",
+    "Postnikov-Stanley polynomials",
+    "Newton polytopes",
+    "strong Bruhat order",
+    "permutation patterns",
+    "single-chain Newton polytope"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://arxiv.org/abs/2611.37903",
+      "relation": "cites",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://arxiv.org/abs/2411.16654",
+      "relation": "cites",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5802/alco.450",
+      "relation": "cites",
+      "scheme": "doi"
+    }
+  ]
+}

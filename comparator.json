@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "PostnikovStanley.exists_not_hasSCNP_of_contains_4231",
+    "PostnikovStanley.exists_not_hasSCNP_of_contains_1324",
+    "PostnikovStanley.exists_not_hasSupportSCNP_of_contains_4231",
+    "PostnikovStanley.exists_not_hasSupportSCNP_of_contains_1324",
+    "PostnikovStanley.bruhatLe_and_not_hasSCNP_of_frozen_insert",
+    "PostnikovStanley.bruhatLe_and_not_hasSupportSCNP_of_frozen_insert"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
