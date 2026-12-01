@@ -40,20 +40,6 @@ open scoped BigOperators
 
 section Patterns
 
-/-- Standard permutation pattern containment: `w ∈ S_n` contains `π ∈ S_k` if there is a strictly
-increasing sequence of positions `e : Fin k ↪o Fin n` on which `w ∘ e` has the same relative order
-as `π`. -/
-def ContainsPattern {n k : ℕ} (w : Equiv.Perm (Fin n)) (π : Equiv.Perm (Fin k)) : Prop :=
-  ∃ e : Fin k ↪o Fin n, ∀ i j : Fin k, w (e i) < w (e j) ↔ π i < π j
-
-/-- The permutation `4231` in `S_4` (0-indexed: `0 ↦ 3, 1 ↦ 1, 2 ↦ 2, 3 ↦ 0`). -/
-def pattern4231 : Equiv.Perm (Fin 4) :=
-  Equiv.swap (0 : Fin 4) (3 : Fin 4)
-
-/-- The permutation `1324` in `S_4` (0-indexed: `0 ↦ 0, 1 ↦ 2, 2 ↦ 1, 3 ↦ 3`). -/
-def pattern1324 : Equiv.Perm (Fin 4) :=
-  Equiv.swap (1 : Fin 4) (2 : Fin 4)
-
 lemma revLeft_pattern4231 : revLeft pattern4231 = pattern1324 := by
   decide
 
@@ -115,10 +101,6 @@ lemma containsPattern_4231_iff {n : ℕ} {w : Equiv.Perm (Fin n)} :
 end Patterns
 
 section FrozenEntryLemma
-
-/-- Number of entries strictly left of position `q` whose value is strictly greater than `u q`. -/
-def leftGreaterCount {n : ℕ} (u : Equiv.Perm (Fin n)) (q : Fin n) : ℕ :=
-  (Finset.univ.filter fun i : Fin n => i < q ∧ u q < u i).card
 
 private def rankBefore {n : ℕ} (u : Equiv.Perm (Fin n)) (q v : Fin n) : ℕ :=
   (Finset.univ.filter fun i : Fin n => i < q ∧ v ≤ u i).card
@@ -1049,64 +1031,16 @@ lemma predOfNe_succAbove {k : ℕ} (q : Fin (k + 1)) (i : Fin k) :
     predOfNe q (q.succAbove i) (q.succAbove_ne i) = i :=
   Fin.succAbove_right_injective (succAbove_predOfNe q (q.succAbove i) (q.succAbove_ne i))
 
-/-- Insert value `v` at position `q` into a permutation `σ ∈ S_k`, producing a permutation in
-`S_{k+1}` sending `q ↦ v` and `q.succAbove i ↦ v.succAbove (σ i)`. -/
-def insertPerm {k : ℕ} (q v : Fin (k + 1)) (σ : Equiv.Perm (Fin k)) : Equiv.Perm (Fin (k + 1)) where
-  toFun x := if h : x = q then v else v.succAbove (σ (predOfNe q x h))
-  invFun y := if h : y = v then q else q.succAbove (σ.symm (predOfNe v y h))
-  left_inv x := by
-    have hsp : ∀ (a z : Fin (k + 1)) (hz : z ≠ a), a.succAbove (predOfNe a z hz) = z := by
-      intro a z hz
-      apply Fin.ext
-      unfold predOfNe
-      by_cases hlt : z.1 < a.1
-      · rw [dite_eq_left hlt]
-        have hlt' : (⟨z.1, by have := a.2; omega⟩ : Fin k).castSucc < a := hlt
-        rw [Fin.succAbove_of_castSucc_lt _ _ hlt']
-        rfl
-      · rw [dite_eq_right hlt]
-        have hne : z.1 ≠ a.1 := fun heq => hz (Fin.ext heq)
-        have hge : a ≤ (⟨z.1 - 1, by have := z.2; omega⟩ : Fin k).castSucc := by
-          simp only [Fin.le_def, Fin.val_castSucc]; omega
-        rw [Fin.succAbove_of_le_castSucc _ _ hge]
-        simp only [Fin.val_succ]; omega
-    have hps : ∀ (a : Fin (k + 1)) (i : Fin k), predOfNe a (a.succAbove i) (a.succAbove_ne i) = i :=
-      fun a i => Fin.succAbove_right_injective (hsp a (a.succAbove i) (a.succAbove_ne i))
-    dsimp only
-    by_cases h : x = q
-    · subst h; simp
-    · rw [dite_eq_right h, dite_eq_right (v.succAbove_ne _), hps, Equiv.symm_apply_apply, hsp]
-  right_inv y := by
-    have hsp : ∀ (a z : Fin (k + 1)) (hz : z ≠ a), a.succAbove (predOfNe a z hz) = z := by
-      intro a z hz
-      apply Fin.ext
-      unfold predOfNe
-      by_cases hlt : z.1 < a.1
-      · rw [dite_eq_left hlt]
-        have hlt' : (⟨z.1, by have := a.2; omega⟩ : Fin k).castSucc < a := hlt
-        rw [Fin.succAbove_of_castSucc_lt _ _ hlt']
-        rfl
-      · rw [dite_eq_right hlt]
-        have hne : z.1 ≠ a.1 := fun heq => hz (Fin.ext heq)
-        have hge : a ≤ (⟨z.1 - 1, by have := z.2; omega⟩ : Fin k).castSucc := by
-          simp only [Fin.le_def, Fin.val_castSucc]; omega
-        rw [Fin.succAbove_of_le_castSucc _ _ hge]
-        simp only [Fin.val_succ]; omega
-    have hps : ∀ (a : Fin (k + 1)) (i : Fin k), predOfNe a (a.succAbove i) (a.succAbove_ne i) = i :=
-      fun a i => Fin.succAbove_right_injective (hsp a (a.succAbove i) (a.succAbove_ne i))
-    dsimp only
-    by_cases h : y = v
-    · subst h; simp
-    · rw [dite_eq_right h, dite_eq_right (q.succAbove_ne _), hps, Equiv.apply_symm_apply, hsp]
-
 @[simp] lemma insertPerm_at {k : ℕ} (q v : Fin (k + 1)) (σ : Equiv.Perm (Fin k)) :
     insertPerm q v σ q = v := by
-  simp [insertPerm]
+  have hq : finSuccEquiv' q q = none :=
+    ((finSuccEquiv' q).eq_symm_apply).mp (finSuccEquiv'_symm_none q).symm
+  simp [insertPerm, hq]
 
 @[simp] lemma insertPerm_succAbove {k : ℕ} (q v : Fin (k + 1)) (σ : Equiv.Perm (Fin k))
     (i : Fin k) :
     insertPerm q v σ (q.succAbove i) = v.succAbove (σ i) := by
-  simp [insertPerm, q.succAbove_ne i, predOfNe_succAbove]
+  simp [insertPerm]
 
 /-- Build `FrozenData` for a single-entry insertion `insertPerm q v` whenever the inserted entry
 has equal `leftGreaterCount` in `insertPerm q v σ` and `insertPerm q v π`. -/

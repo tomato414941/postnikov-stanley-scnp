@@ -33,46 +33,6 @@ open scoped BigOperators
 
 section Definitions
 
-/-- Edge label `∑_{a ≤ c < b} X_c` associated to a Bruhat cover swapping positions `a < b`. -/
-noncomputable def stepLabel {n : ℕ} (a b : Fin n) : MvPolynomial (Fin (n - 1)) ℚ :=
-  ∑ c ∈ Finset.univ.filter (fun c : Fin (n - 1) => a.1 ≤ c.1 ∧ c.1 < b.1), MvPolynomial.X c
-
-/-- Product of edge labels along a saturated chain in strong Bruhat order. -/
-noncomputable def chainWeight {n : ℕ} : ∀ {u w : Equiv.Perm (Fin n)},
-    SaturatedChain u w → MvPolynomial (Fin (n - 1)) ℚ
-  | _, _, .nil _ => 1
-  | _, _, .cons a b _ rest => stepLabel a b * chainWeight rest
-
-/-- The Postnikov–Stanley polynomial `D_u^w(x₁, ..., x_{n-1}) = (1 / k!) ∑_C chainWeight C`,
-where `k = invCount w - invCount u` is the Bruhat length of `[u, w]`. -/
-noncomputable def postnikovStanleyPoly {n : ℕ} (u w : Equiv.Perm (Fin n)) :
-    MvPolynomial (Fin (n - 1)) ℚ :=
-  (((invCount w - invCount u).factorial : ℚ)⁻¹) •
-    ∑ C : SaturatedChain u w, chainWeight C
-
-/-- Embed a monomial exponent vector `d : Fin m →₀ ℕ` as a lattice point in `ℝ^m`. -/
-def exponentToReal {m : ℕ} (d : Fin m →₀ ℕ) : Fin m → ℝ :=
-  fun i => (d i : ℝ)
-
-/-- The Newton polytope of `f ∈ ℚ[x₁, ..., x_m]`, defined as the convex hull in `ℝ^m` of its
-monomial support. -/
-def newtonPolytope {m : ℕ} (f : MvPolynomial (Fin m) ℚ) : Set (Fin m → ℝ) :=
-  convexHull ℝ (exponentToReal '' (f.support : Set (Fin m →₀ ℕ)))
-
-/-- A Bruhat interval `[u, w]` has a **Single-Chain Newton Polytope (SCNP)** in the real convex-hull
-formulation if some saturated chain `C : SaturatedChain u w` achieves
-`newtonPolytope (chainWeight C) = newtonPolytope D_u^w`. -/
-def HasSCNP {n : ℕ} (u w : Equiv.Perm (Fin n)) : Prop :=
-  ∃ C : SaturatedChain u w,
-    newtonPolytope (chainWeight C) = newtonPolytope (postnikovStanleyPoly u w)
-
-/-- Support-equality formulation of **SCNP** (An–Tung–Zhang, Def. 3.1; Shah, Def. 1.3):
-some saturated chain `C : SaturatedChain u w` realizes the full monomial support
-`(chainWeight C).support = (postnikovStanleyPoly u w).support`. -/
-def HasSupportSCNP {n : ℕ} (u w : Equiv.Perm (Fin n)) : Prop :=
-  ∃ C : SaturatedChain u w,
-    (chainWeight C).support = (postnikovStanleyPoly u w).support
-
 theorem hasSCNP_of_hasSupportSCNP {n : ℕ} {u w : Equiv.Perm (Fin n)}
     (h : HasSupportSCNP u w) : HasSCNP u w := by
   rcases h with ⟨C, hsupp⟩

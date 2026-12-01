@@ -3,10 +3,10 @@ module
 public import Mathlib.Algebra.MvPolynomial.Basic
 public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.Fin.SuccPred
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.GroupTheory.Perm.Basic
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Single-Chain Newton Polytopes of Postnikov–Stanley Polynomials
@@ -90,20 +90,34 @@ instance instFinite {n : ℕ} {u w : Equiv.Perm (Fin n)} :
       refine Finset.sum_congr rfl fun i hi => ?_
       have hib : i ≠ b := (Finset.mem_erase.mp hi).1
       have hia : i ≠ a := (Finset.mem_erase.mp (Finset.mem_erase.mp hi).2).1
-      simp [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne hia hib]
-    have hva : (x * Equiv.swap a b) a = x b := by simp [Equiv.Perm.mul_apply]
-    have hvb : (x * Equiv.swap a b) b = x a := by simp [Equiv.Perm.mul_apply]
+      rw [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne hia hib]
+    have hva : (x * Equiv.swap a b) a = x b := by
+      rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
+    have hvb : (x * Equiv.swap a b) b = x a := by
+      rw [Equiv.Perm.mul_apply, Equiv.swap_apply_right]
     show (∑ i : Fin n, i.1 * ((x * Equiv.swap a b) i).1) < ∑ i : Fin n, i.1 * (x i).1
     rw [hsplit (fun i => i.1 * ((x * Equiv.swap a b) i).1),
       hsplit (fun i => i.1 * (x i).1), hrest, hva, hvb]
-    have hd1 : b.1 = a.1 + (b.1 - a.1) := by have : a.1 < b.1 := hab; omega
-    have hd2 : (x b).1 = (x a).1 + ((x b).1 - (x a).1) := by have : (x a).1 < (x b).1 := hxy; omega
+    have hd1 : b.1 = a.1 + (b.1 - a.1) := (Nat.add_sub_of_le (Nat.le_of_lt hab)).symm
+    have hd2 : (x b).1 = (x a).1 + ((x b).1 - (x a).1) :=
+      (Nat.add_sub_of_le (Nat.le_of_lt hxy)).symm
     have hpos : 0 < (b.1 - a.1) * ((x b).1 - (x a).1) :=
-      Nat.mul_pos (by have : a.1 < b.1 := hab; omega) (by have : (x a).1 < (x b).1 := hxy; omega)
+      Nat.mul_pos (Nat.sub_pos_of_lt hab) (Nat.sub_pos_of_lt hxy)
     have hlt : a.1 * (x b).1 + b.1 * (x a).1 < a.1 * (x a).1 + b.1 * (x b).1 := by
       rw [hd1, hd2, Nat.mul_add, Nat.add_mul, Nat.add_mul, Nat.mul_add, Nat.mul_add]
-      omega
-    omega
+      have heq :
+          a.1 * (x a).1 +
+              (a.1 * (x a).1 + a.1 * ((x b).1 - (x a).1) +
+                ((b.1 - a.1) * (x a).1 + (b.1 - a.1) * ((x b).1 - (x a).1))) =
+          (a.1 * (x a).1 + a.1 * ((x b).1 - (x a).1) +
+              (a.1 * (x a).1 + (b.1 - a.1) * (x a).1)) +
+            (b.1 - a.1) * ((x b).1 - (x a).1) := by
+        rw [Nat.add_left_comm (a.1 * (x a).1) (a.1 * (x a).1 + a.1 * ((x b).1 - (x a).1)),
+          ← Nat.add_assoc (a.1 * (x a).1) ((b.1 - a.1) * (x a).1),
+          ← Nat.add_assoc (a.1 * (x a).1 + a.1 * ((x b).1 - (x a).1))]
+      rw [heq]
+      exact Nat.lt_add_of_pos_right hpos
+    exact Nat.add_lt_add_right hlt _
   let toSteps : ∀ {x y : Equiv.Perm (Fin n)}, SaturatedChain x y → List (Fin n × Fin n) :=
     fun C => SaturatedChain.rec (motive := fun _ _ _ => List (Fin n × Fin n))
       (fun _ => []) (fun a b _ _ ih => (a, b) :: ih) C
@@ -111,11 +125,12 @@ instance instFinite {n : ℕ} {u w : Equiv.Perm (Fin n)} :
       (toSteps C).length + Φ y ≤ Φ x := by
     intro x y C
     induction C with
-    | nil _ => simp [toSteps]
+    | nil z => exact Nat.le_of_eq (Nat.zero_add (Φ z))
     | cons a b h rest ih =>
       have hstep := hΦ h
       change (toSteps rest).length + 1 + Φ _ ≤ Φ _
-      omega
+      rw [Nat.add_right_comm]
+      exact Nat.le_trans (Nat.add_le_add_right ih 1) hstep
   have hinj : ∀ {x y : Equiv.Perm (Fin n)} (C₁ C₂ : SaturatedChain x y),
       toSteps C₁ = toSteps C₂ → C₁ = C₂ := by
     intro x y C₁ C₂ h
@@ -123,21 +138,29 @@ instance instFinite {n : ℕ} {u w : Equiv.Perm (Fin n)} :
     | nil _ =>
       cases C₂ with
       | nil _ => rfl
-      | cons _ _ _ _ => simp [toSteps] at h
+      | cons _ _ _ _ =>
+        change [] = _ :: _ at h
+        cases h
     | cons a₁ b₁ h₁ rest₁ ih =>
       cases C₂ with
-      | nil _ => simp [toSteps] at h
+      | nil _ =>
+        change _ :: _ = [] at h
+        cases h
       | cons a₂ b₂ h₂ rest₂ =>
         change (a₁, b₁) :: toSteps rest₁ = (a₂, b₂) :: toSteps rest₂ at h
-        simp only [List.cons.injEq, Prod.mk.injEq] at h
-        rcases h with ⟨⟨rfl, rfl⟩, hrest⟩
+        have hpair : (a₁, b₁) = (a₂, b₂) := List.cons.inj h |>.1
+        have hrest : toSteps rest₁ = toSteps rest₂ := List.cons.inj h |>.2
+        have ha : a₁ = a₂ := congrArg Prod.fst hpair
+        have hb : b₁ = b₂ := congrArg Prod.snd hpair
+        subst ha
+        subst hb
         have hv : _ = _ := h₁.2.2.2.trans h₂.2.2.2.symm
         subst hv
-        have := ih rest₂ hrest
-        subst this
+        have hr := ih rest₂ hrest
+        subst hr
         rfl
   let f : SaturatedChain u w → Σ k : Fin (Φ u + 1), Fin k.1 → Fin n × Fin n :=
-    fun C => ⟨⟨(toSteps C).length, Nat.lt_succ_of_le (by have := hlen C; omega)⟩,
+    fun C => ⟨⟨(toSteps C).length, Nat.lt_succ_of_le (Nat.le_trans (Nat.le_add_right _ _) (hlen C))⟩,
       fun i => (toSteps C).get i⟩
   refine Finite.of_injective f ?_
   intro C₁ C₂ heq
@@ -214,63 +237,10 @@ def pattern1324 : Equiv.Perm (Fin 4) :=
 def leftGreaterCount {n : ℕ} (u : Equiv.Perm (Fin n)) (q : Fin n) : ℕ :=
   (Finset.univ.filter fun i : Fin n => i < q ∧ u q < u i).card
 
-/-- Predecessor index in `Fin k` for `x : Fin (k + 1)` with `x ≠ q`. -/
-def predOfNe {k : ℕ} (q x : Fin (k + 1)) (h : x ≠ q) : Fin k :=
-  if hlt : x.1 < q.1 then ⟨x.1, by have := q.2; omega⟩
-  else ⟨x.1 - 1, by
-    have hx : x.1 ≠ q.1 := fun heq => h (Fin.ext heq)
-    have := x.2
-    omega⟩
-
 /-- Insert value `v` at position `q` into a permutation `σ ∈ S_k`, producing a permutation in
 `S_{k+1}` sending `q ↦ v` and `q.succAbove i ↦ v.succAbove (σ i)`. -/
-def insertPerm {k : ℕ} (q v : Fin (k + 1)) (σ : Equiv.Perm (Fin k)) : Equiv.Perm (Fin (k + 1)) where
-  toFun x := if h : x = q then v else v.succAbove (σ (predOfNe q x h))
-  invFun y := if h : y = v then q else q.succAbove (σ.symm (predOfNe v y h))
-  left_inv x := by
-    have hsp : ∀ (a z : Fin (k + 1)) (hz : z ≠ a), a.succAbove (predOfNe a z hz) = z := by
-      intro a z hz
-      apply Fin.ext
-      unfold predOfNe
-      by_cases hlt : z.1 < a.1
-      · rw [dite_eq_left hlt]
-        have hlt' : (⟨z.1, by have := a.2; omega⟩ : Fin k).castSucc < a := hlt
-        rw [Fin.succAbove_of_castSucc_lt _ _ hlt']
-        rfl
-      · rw [dite_eq_right hlt]
-        have hne : z.1 ≠ a.1 := fun heq => hz (Fin.ext heq)
-        have hge : a ≤ (⟨z.1 - 1, by have := z.2; omega⟩ : Fin k).castSucc := by
-          simp only [Fin.le_def, Fin.val_castSucc]; omega
-        rw [Fin.succAbove_of_le_castSucc _ _ hge]
-        simp only [Fin.val_succ]; omega
-    have hps : ∀ (a : Fin (k + 1)) (i : Fin k), predOfNe a (a.succAbove i) (a.succAbove_ne i) = i :=
-      fun a i => Fin.succAbove_right_injective (hsp a (a.succAbove i) (a.succAbove_ne i))
-    dsimp only
-    by_cases h : x = q
-    · subst h; simp
-    · rw [dite_eq_right h, dite_eq_right (v.succAbove_ne _), hps, Equiv.symm_apply_apply, hsp]
-  right_inv y := by
-    have hsp : ∀ (a z : Fin (k + 1)) (hz : z ≠ a), a.succAbove (predOfNe a z hz) = z := by
-      intro a z hz
-      apply Fin.ext
-      unfold predOfNe
-      by_cases hlt : z.1 < a.1
-      · rw [dite_eq_left hlt]
-        have hlt' : (⟨z.1, by have := a.2; omega⟩ : Fin k).castSucc < a := hlt
-        rw [Fin.succAbove_of_castSucc_lt _ _ hlt']
-        rfl
-      · rw [dite_eq_right hlt]
-        have hne : z.1 ≠ a.1 := fun heq => hz (Fin.ext heq)
-        have hge : a ≤ (⟨z.1 - 1, by have := z.2; omega⟩ : Fin k).castSucc := by
-          simp only [Fin.le_def, Fin.val_castSucc]; omega
-        rw [Fin.succAbove_of_le_castSucc _ _ hge]
-        simp only [Fin.val_succ]; omega
-    have hps : ∀ (a : Fin (k + 1)) (i : Fin k), predOfNe a (a.succAbove i) (a.succAbove_ne i) = i :=
-      fun a i => Fin.succAbove_right_injective (hsp a (a.succAbove i) (a.succAbove_ne i))
-    dsimp only
-    by_cases h : y = v
-    · subst h; simp
-    · rw [dite_eq_right h, dite_eq_right (q.succAbove_ne _), hps, Equiv.apply_symm_apply, hsp]
+def insertPerm {k : ℕ} (q v : Fin (k + 1)) (σ : Equiv.Perm (Fin k)) : Equiv.Perm (Fin (k + 1)) :=
+  (finSuccEquiv' q).trans ((Equiv.optionCongr σ).trans (finSuccEquiv' v).symm)
 
 /-- **4231 half of An–Tung–Zhang Conjecture 6.2, "if" direction** (labelled (b) in Shah
 `arXiv:2611.37903v1`, Conjecture 1.1; Conjecture 5.2 in `arXiv:2411.16654v1`):
